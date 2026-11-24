@@ -76,7 +76,9 @@ SKIP_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
               "composer.lock", "Gemfile.lock", OWNERS, OLD_NAME}
 SKIP_DIRS = {"vendor", "node_modules", "third_party", "dist", "build", ".git"}
 DATA_SUFFIXES = {".json", ".jsonl", ".csv", ".tsv", ".svg", ".snap", ".ipynb", ".xml", ".lock"}
-GENERATED = re.compile(r"(\.min\.(js|css)$|\.pb\.go$|_pb2\.py$|\.generated\.)", re.I)
+#: Generated files are nobody's code. C and C++: protobuf / gRPC output, Qt's moc and rcc, flex, bison.
+GENERATED = re.compile(r"(\.min\.(js|css)$|\.pb\.go$|_pb2\.py$|\.generated\.|\.pb\.(cc|cpp|h)$"
+                       r"|^(moc|qrc)_.+\.(cpp|cc|cxx)$|^lex\.yy\.cc?$|\.tab\.(c|cc|cpp|h|hh|hpp)$)", re.I)
 
 
 class Fail(RuntimeError):
