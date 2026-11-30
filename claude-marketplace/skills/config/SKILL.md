@@ -115,13 +115,14 @@ this order (the LLM and Triage PRs only at the root — `show` leaves them out e
 
 | # | Section | Settings (key) |
 |---|---|---|
-| 1 | Ultrareview — checks | PR checklist (`ultrareview.checks.checklist`), Bugs (`ultrareview.checks.bugs`), Security (`ultrareview.checks.security`), AI slop score (`ultrareview.checks.slop`), Risk score (`ultrareview.checks.risk`), Architecture (`ultrareview.checks.architecture`), Control flow (`ultrareview.checks.control_flow`), Task check (`ultrareview.checks.task`) — true or false |
-| 2 | Ultrareview — limits | Risk score (`ultrareview.limits.risk`), AI slop score (`ultrareview.limits.slop`) — 0 to 100; Review severity (`ultrareview.limits.severity`) — medium or low |
-| 3 | Ultrareview — human review policy | Auto-assign human reviewer (`ultrareview.assign_reviewers`) — true or false; Max human reviewers to assign (`ultrareview.max_reviewers`) — 1, 2 or 3, 1 by default; Instructions (`ultrareview.instructions`) — one paragraph in plain words |
-| 4 | Review | Severity floor (`review.severity_floor`) — all, critical, high, medium, low; Paths never reviewed (`review.skip`) |
-| 5 | Review — LLM | LLM (`review.llm`) — CloudAEye or your own; Provider (`review.provider`) — your own only; Model (`review.model`) — one name; Model inversion (`review.invert_model`) — true or false; your own key goes in the plugin's settings or the console, never in this file |
-| 6 | Control flow | Effort (`control_flow.effort`) — low, medium or high; Across repositories (`control_flow.cross_repo`) — true or false |
-| 7 | Triage PRs | OKRs (`triage.okrs`) — text, or a file in the repository |
+| 1 | Ultrareview — risk-tier approval | Enable risk tiers (`ultrareview.risk_tiers`) — true or false, false by default. On, an Elevated or Critical change always gets a human review, and the report recommends its code owner (Elevated) or its expert and the Security team (Critical) beside the reviewer the human review policy assigns (section 4). Low and Standard are left to the other checks |
+| 2 | Ultrareview — checks | PR checklist (`ultrareview.checks.checklist`), Bugs (`ultrareview.checks.bugs`), Security (`ultrareview.checks.security`), AI slop score (`ultrareview.checks.slop`), Risk score (`ultrareview.checks.risk`), Architecture (`ultrareview.checks.architecture`), Control flow (`ultrareview.checks.control_flow`), Task check (`ultrareview.checks.task`) — true or false |
+| 3 | Ultrareview — limits | Risk score (`ultrareview.limits.risk`), AI slop score (`ultrareview.limits.slop`) — 0 to 100; Review severity (`ultrareview.limits.severity`) — medium or low |
+| 4 | Ultrareview — human review policy | Auto-assign human reviewer (`ultrareview.assign_reviewers`) — true or false; Max human reviewers to assign (`ultrareview.max_reviewers`) — 1, 2 or 3, 1 by default; Instructions (`ultrareview.instructions`) — one paragraph in plain words |
+| 5 | Review | Severity floor (`review.severity_floor`) — all, critical, high, medium, low; Paths never reviewed (`review.skip`) |
+| 6 | Review — LLM | LLM (`review.llm`) — CloudAEye or your own; Provider (`review.provider`) — your own only; Model (`review.model`) — one name; Model inversion (`review.invert_model`) — true or false; your own key goes in the plugin's settings or the console, never in this file |
+| 7 | Control flow | Effort (`control_flow.effort`) — low, medium or high; Across repositories (`control_flow.cross_repo`) — true or false |
+| 8 | Triage PRs | OKRs (`triage.okrs`) — text, or a file in the repository |
 
 For each section print a short table — **Setting | Now | Options** — where *Now* is the
 setting's `value` (a list one item a line); otherwise its `inherited` value followed by

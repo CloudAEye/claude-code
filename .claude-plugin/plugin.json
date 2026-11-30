@@ -1,7 +1,7 @@
 {
   "name": "cloudaeye",
   "displayName": "CloudAEye",
-  "version": "0.36.2",
+  "version": "0.37.0",
   "description": "Code review and governance in Claude Code: bug and OWASP security review, AI-slop score, task validation, change risk, architecture and control-flow review, PR triage and reviewers.",
   "license": "MIT",
   "privacyPolicyUrl": "https://www.cloudaeye.com/privacy-policy.html",

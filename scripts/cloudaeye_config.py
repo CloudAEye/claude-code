@@ -68,6 +68,9 @@ class Setting:
 
 PROVIDERS = ("openai", "anthropic", "azure", "aws_bedrock", "gcp_vertex", "groq", "deepseek")
 SETTINGS = (
+    # one switch: the tiers' approval paths are fixed (the server's ``ultrareview_policy.TIER_PATHS``),
+    # and how many approvals are required is the human review policy's maximum
+    Setting("ultrareview.risk_tiers", "Ultrareview", "Risk-tier approval", "Enable risk tiers", "bool"),
     Setting("ultrareview.checks.checklist", "Ultrareview", "Checks", "PR checklist", "bool"),
     Setting("ultrareview.checks.bugs", "Ultrareview", "Checks", "Bugs", "bool"),
     Setting("ultrareview.checks.security", "Ultrareview", "Checks", "Security", "bool"),
@@ -651,7 +654,8 @@ _OPTIONS = {"bool": ["true", "false"], "score": ["0-100"],
                        f"your own LLM with Provider {', '.join(KEY_PROVIDERS)} only"]}
 #: what a setting is when no file names it, as show prints it. The hard limits are CloudAEye's own
 #: check, and how that check is built is never printed.
-DEFAULTS = {"ultrareview.checks": "true", "ultrareview.assign_reviewers": "true", "ultrareview.max_reviewers": "1",
+DEFAULTS = {"ultrareview.risk_tiers": "false", "ultrareview.checks": "true",
+            "ultrareview.assign_reviewers": "true", "ultrareview.max_reviewers": "1",
             "ultrareview.instructions": "none", "review.severity_floor": "all",
             "review.llm": "the console setting", "review.provider": "the console setting",
             "review.model": "the console setting", "review.invert_model": "the console setting",
@@ -772,12 +776,68 @@ def _find_line(lines: list[str], s: Setting, first: int, end: int) -> int | None
     return next((i for i in range(first + 1, end) if not inside[i] and _setting_line(s, lines[i])), None)
 
 
+TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "resources" / "config"
+
+
+def _with_template_group(lines: list[str], s: Setting) -> list[str] | None:
+    """A file written before ``s``'s group existed (the risk tiers, 30 Nov 2026), with the template's
+    group put where the template puts it: before the next group the template lists, else at the end
+    of the section. None when the file lacks the section too. The server's ``repo_settings`` has the
+    same rule."""
+    template = (TEMPLATE_DIR / TEMPLATES[CONFIG]).read_text(encoding="utf-8").split("\n")
+    theads = _headings(blank_comments("\n".join(template)).split("\n"))
+    section = ""
+    start = end = None
+    following: list[str] = []
+    for idx, (i, level, title) in enumerate(theads):
+        if level == "##":
+            section = title
+            if start is not None:
+                break
+            continue
+        if section.lower() != s.section.lower():
+            continue
+        if start is None and title.lower() == s.group.lower():
+            start = i
+            end = theads[idx + 1][0] if idx + 1 < len(theads) else len(template)
+        elif start is not None:
+            following.append(title.lower())
+    if start is None:
+        return None
+    group = template[start:end]
+    while group and not group[-1].strip():
+        group.pop()
+    heads = _headings(blank_comments("\n".join(lines)).split("\n"))
+    at = None
+    for i, level, title in heads:
+        if level == "##":
+            if at is not None:
+                break
+            if title.lower() == s.section.lower():
+                at = ("end", i)
+            continue
+        if at is not None and title.lower() in following:
+            at = ("before", i)
+            break
+    if at is None:
+        return None
+    if at[0] == "before":
+        return lines[:at[1]] + group + [""] + lines[at[1]:]
+    nxt = next((i for i, level, _ in heads if level == "##" and i > at[1]), len(lines))
+    while nxt > at[1] + 1 and not lines[nxt - 1].strip():
+        nxt -= 1
+    return lines[:nxt] + [""] + group + lines[nxt:]
+
+
 def set_value(text: str, s: Setting, raw: str | None) -> str:
     """``text`` with ``s`` set to ``raw`` (checked), or commented out again when ``raw`` is None."""
     if s.kind == "list":
         raise ConfigError(f"{s.key} holds lines: use add and clear")
     lines = text.split("\n")
     block = _block(lines, s)
+    if block is None and s.group:
+        lines = _with_template_group(lines, s) or lines
+        block = _block(lines, s)
     if block is None:
         raise ConfigError(f"the file has no {s.section}{' / ' + s.group if s.group else ''} section")
     first, end = block

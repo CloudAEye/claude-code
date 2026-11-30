@@ -126,19 +126,22 @@ report is printed once, at the end.
     only ask for more review. Call it even when a step after the review failed — it
     reports what did run — but not when the chain stopped on a pending job or a
     failed review.
-11. **Suggested reviewers — pull requests only, and only when a human review is
+11. **Assigned reviewers — pull requests only, and only when a human review is
     required.** When step 10's `verdict` is `review` **and** this is a pull request **and**
     step 10 did not return `assign_reviewers: false` (your settings turned assigning off), call
     `mcp__plugin_cloudaeye_cloudaeye__assign_reviewer` with `repo`:
     `SESSION.repo_full`, `pr_number`, `require_owners: false`, `count`: step 10's
     `reviewers`, and `note`: step 10's `reviewer_note` when there is one. It answers
-    directly (no job) and requests nothing. Keep its `card` and the people in
-    `recommended`; the server keeps the same suggestion for the pull
-    request comment, so nothing is passed on. Never call it when the verdict is
-    `approve`, and never with `apply: true` — a review request notifies people,
-    and only the user asks for that. An error goes into the reviewers line and
-    does not stop the run. On uncommitted changes or a path it does not run:
-    there is no pull request to suggest reviewers for.
+    directly (no job). Then, when its `assignable` is not empty and the pull request is not
+    a draft, call it again with `apply: true`, `reviewers`: exactly `assignable`, and
+    `expected_head` / `expected_base`: its `head_sha` / `base_sha` — the human review policy
+    assigns them, as the console's Auto Review does, so ask no question. Keep its `card`; the
+    server keeps the suggestion and the request for the pull request comment, so nothing is
+    passed on. Never call it when the verdict is `approve`, and never ask anyone outside
+    `assignable`. An error goes into the reviewers line and does not stop the run. With risk
+    tiers on, step 10's `also_recommended` names who else should look; it is printed in the
+    report, never requested. On uncommitted changes or a path it does not run: there is no
+    pull request to assign reviewers on.
 12. **Post the report — always, in pull-request mode.** A PR number means the
     report goes on the pull request as a GitHub comment, like every other
     command's card. Once step 10 has answered — and step 11, when it ran —
