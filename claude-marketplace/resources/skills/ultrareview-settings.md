@@ -18,7 +18,7 @@ say so in one line and run on CloudAEye's defaults. Say once, a line each:
 What they decide, as arguments of step 3's one call:
 
 - **`SETTINGS.ultrareview`** — the checks, hard limits, `assign_reviewers`,
-  `max_reviewers` and the instructions (a paragraph a settings file) — goes whole,
+  `max_reviewers`, the instructions (a paragraph a settings file) and whether risk tiers are on — goes whole,
   as it is, as `policy`. Leave `policy` out when it is absent. The server reads
   `policy.checks` itself: a check set to `false` is not run, and Bugs and Security
   pick the review's half (with both false the AI slop score runs its own pass). Never
@@ -60,3 +60,5 @@ applied*, and its `why` — then, when the result carries `reviewers_capped`, *a
 instruction asked for <asked> reviewers; your settings assign at most <max>*, and each
 of `policy_problems` (a setting that was left out). Never print this block when there
 were no settings.
+
+**Risk tier** — the report's own *Approval path* section says the tier, why, and who must approve: print it as the report has it, never a list of your own. When `risk_tier.enabled` is false say nothing about it. On a pull request, a `posted.merge_check` whose `status` is neither `ok` nor `no_permission` (which the next-run line already says): print its `note` once.

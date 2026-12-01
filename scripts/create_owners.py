@@ -76,7 +76,9 @@ SKIP_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
               "composer.lock", "Gemfile.lock", OWNERS, OLD_NAME}
 SKIP_DIRS = {"vendor", "node_modules", "third_party", "dist", "build", ".git"}
 DATA_SUFFIXES = {".json", ".jsonl", ".csv", ".tsv", ".svg", ".snap", ".ipynb", ".xml", ".lock"}
-GENERATED = re.compile(r"(\.min\.(js|css)$|\.pb\.go$|_pb2\.py$|\.generated\.)", re.I)
+#: Generated files are nobody's code. C and C++: protobuf / gRPC output, Qt's moc and rcc, flex, bison.
+GENERATED = re.compile(r"(\.min\.(js|css)$|\.pb\.go$|_pb2\.py$|\.generated\.|\.pb\.(cc|cpp|h)$"
+                       r"|^(moc|qrc)_.+\.(cpp|cc|cxx)$|^lex\.yy\.cc?$|\.tab\.(c|cc|cpp|h|hh|hpp)$)", re.I)
 
 
 class Fail(RuntimeError):
@@ -113,6 +115,13 @@ def text_files(root: str, start: str) -> list[str]:
     return out
 
 
+def counted(path: str) -> bool:
+    """Whether a file's lines count: ``text_files``' rule, for the history's paths too."""
+    p = PurePosixPath(path)
+    return not (p.name in SKIP_NAMES or p.suffix.lower() in DATA_SUFFIXES or GENERATED.search(p.name)
+                or SKIP_DIRS & set(p.parts[:-1]))
+
+
 def blame(root: str, path: str) -> list[tuple[str, str, int]]:
     out = git("blame", "--line-porcelain", "-w", "-M", "-C", "HEAD", "--", path, cwd=root, check=False)
     rows, name, email, when = [], "", "", 0
@@ -126,6 +135,120 @@ def blame(root: str, path: str) -> list[tuple[str, str, int]]:
         elif line.startswith("\t"):
             rows.append((name, email, when))
     return rows
+
+
+#: The history the Long-time contributors section is read from (30 Nov 2026; the server's
+#: ``owners_files`` has the same rules): author name, address and time only, never a commit message.
+LOG_FORMAT = "cae-commit%x09%aN%x09%aE%x09%at"
+BULK_FILES = 100
+LT_MIN_SHARE = 0.10
+LT_MONTHS, LT_MIN_MONTHS = 6, 2
+LT_MAX = 5
+LT_MIN_LINES = 500
+_NUMSTAT = re.compile(r"^(\d+|-)\t(\d+|-)\t(.+)$")
+_RENAME_BRACE = re.compile(r"^(.*)\{(.*) => (.*)\}(.*)$")
+
+
+def _renamed_to(path: str) -> str:
+    if " => " not in path:
+        return path
+    m = _RENAME_BRACE.match(path)
+    if m:
+        return re.sub(r"/+", "/", m.group(1) + m.group(3) + m.group(4)).strip("/")
+    return path.split(" => ", 1)[1]
+
+
+def history(root: str, start: str, counted) -> dict[str, dict[tuple[str, str], dict[str, int]]]:
+    """``{path: {(name, email): {month: lines changed}}}`` over the whole history, bots, binary files and
+    bulk commits (more than ``BULK_FILES`` files) left out."""
+    out = git("log", "--no-merges", "-w", "-M", "--numstat", f"--format={LOG_FORMAT}", "--", start or ".",
+              cwd=root, check=False)
+    files: dict[str, dict[tuple[str, str], dict[str, int]]] = {}
+    commit = None
+    changes: list[tuple[str, int]] = []
+
+    def flush() -> None:
+        if commit is None or not changes or len(changes) > BULK_FILES:
+            return
+        who, month = commit
+        for path, n in changes:
+            months = files.setdefault(path, {}).setdefault(who, {})
+            months[month] = months.get(month, 0) + n
+
+    for raw in out.splitlines():
+        if raw.startswith("cae-commit\t"):
+            flush()
+            changes = []
+            name, email, when = (raw.split("\t")[1:] + ["", "", ""])[:3]
+            commit = None if is_bot(name, email) or not when.strip().isdigit() else (
+                (name, email), time.strftime("%Y-%m", time.gmtime(int(when))))
+            continue
+        m = _NUMSTAT.match(raw)
+        if commit is None or not m or "-" in (m.group(1), m.group(2)):
+            continue
+        path = _renamed_to(m.group(3).strip())
+        if counted(path):
+            changes.append((path, int(m.group(1)) + int(m.group(2))))
+    flush()
+    return files
+
+
+def _month_index(month: str) -> int:
+    year, _, mm = month.partition("-")
+    return int(year) * 12 + int(mm or 1) - 1
+
+
+def long_time(stats: dict[str, dict]) -> list[tuple[str, int, int, float]]:
+    """``[(who, first year, last year, share)]`` for one area: a large share of its lines changed, over
+    many months. ``stats`` is ``{who: {"lines": n, "months": {"2024-03", …}}}``."""
+    total = sum(s["lines"] for s in stats.values())
+    every = set().union(*(s["months"] for s in stats.values())) if stats else set()
+    if total < LT_MIN_LINES or not every:
+        return []
+    age = _month_index(max(every)) - _month_index(min(every)) + 1
+    need = max(LT_MIN_MONTHS, min(LT_MONTHS, age // 2))
+    out = []
+    for who, s in sorted(stats.items(), key=lambda kv: (-kv[1]["lines"], kv[0].lower())):
+        share = s["lines"] / total
+        if share >= LT_MIN_SHARE and len(s["months"]) >= need:
+            out.append((who, int(min(s["months"])[:4]), int(max(s["months"])[:4]), share))
+    return out[:LT_MAX]
+
+
+def long_time_block(rows: list[tuple[str, int, int, float]], *, today: str) -> tuple[str, list, list]:
+    handles = [r for r in rows if LOGIN.fullmatch(r[0])]
+    unresolved = [r for r in rows if not LOGIN.fullmatch(r[0])]
+    out = ["## Long-time contributors",
+           f"<!-- Filled in by /cloudaeye:create-owners from git log on {today}: who changed this area most",
+           "     over its whole history, which git blame no longer shows, and the years they worked on it.",
+           "     Candidates for an expert's review: CloudAEye confirms an expert for each change. It",
+           "     rewrites this section when run again. -->"]
+    for who, first, last, share in handles:
+        years = str(first) if first == last else f"{first}–{last}"
+        out.append(f"- @{who} ({years}, {share:.0%} of changes)")
+    for who, first, last, share in unresolved:
+        out.append(f"<!-- needs a GitHub handle: {who} {share:.0%} -->")
+    return "\n".join(out) + "\n", handles, unresolved
+
+
+_LT_SECTION = re.compile(r"(^\s*##\s*long-time contributors\b.*?)(?=^\s*##\s|\Z)", re.I | re.M | re.S)
+_LT_LISTED = re.compile(r"^\s*[-*+]\s+@([A-Za-z0-9-]+)\s*\(([^)]*)\)", re.M)
+
+
+def _listed_long_time(text: str) -> list[tuple[str, str]]:
+    m = _LT_SECTION.search(text)
+    if not m:
+        return []
+    body = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S)
+    return [(login.lower(), inside.split(",")[0].strip()) for login, inside in _LT_LISTED.findall(body)]
+
+
+def _with_long_time(text: str, block: str) -> str:
+    if _LT_SECTION.search(text):
+        return _LT_SECTION.sub(lambda m: block + "\n", text, count=1)
+    if _SECTION.search(text):
+        return _SECTION.sub(lambda m: m.group(1).rstrip("\n") + "\n\n" + block + "\n", text, count=1)
+    return re.sub(r"^(\s*##\s*teams\b)", block + "\n\\1", text, count=1, flags=re.I | re.M)
 
 
 def _norm(s: str) -> str:
@@ -368,8 +491,20 @@ def run(args) -> dict:
     files = text_files(root, start)
     with ThreadPoolExecutor(max_workers=8) as pool:
         blamed = dict(zip(files, pool.map(lambda f: blame(root, f), files)))
+    logged = history(root, start, counted)
     pairs = {(n, e) for rows in blamed.values() for n, e, _ in rows if not is_bot(n, e)}
+    pairs |= {key for rows in logged.values() for key in rows}
     who, _ = identities(pairs, aliases)
+    # an area's history covers everything under it: someone who worked mostly in src/auth/ still knows src/
+    changed: dict[str, dict[str, dict]] = defaultdict(dict)
+    for f, rows in logged.items():
+        for key, months in rows.items():
+            k = who[key]
+            n = sum(months.values())
+            for d in folders_of(f, start):
+                stat = changed[d].setdefault(k, {"lines": 0, "months": set()})
+                stat["lines"] += n
+                stat["months"] |= set(months)
     cutoff = time.time() - WINDOW_DAYS * 86400
     recent: dict[str, Counter] = defaultdict(Counter)
     every: dict[str, Counter] = defaultdict(Counter)
@@ -415,6 +550,12 @@ def run(args) -> dict:
         entry = {"path": rel, "lead_contributor": handles[0][0] if handles else None,
                  "contributors": [[k, round(s, 3)] for k, s in handles],
                  "unresolved": [[k, round(s, 3)] for k, s in unresolved]}
+        lt_block, lt_handles, lt_unresolved = long_time_block(long_time(changed.get(folder, {})), today=today)
+        if not lt_handles and not lt_unresolved:
+            lt_block = ""
+        for k, _first, _last, s in lt_unresolved:
+            unresolved_all[k] = max(unresolved_all[k], round(s, 3))
+        entry["long_time"] = [[k, first, last, round(s, 3)] for k, first, last, s in lt_handles]
         if _rel(folder, OLD_NAME) in renamed:
             entry["renamed_from"] = _rel(folder, OLD_NAME)
         source = path if path.exists() else path.with_name(OLD_NAME)    # the old name: a dry run renamed nothing
@@ -433,18 +574,26 @@ def run(args) -> dict:
                 entry["action"] = "contributors updated"
         else:
             title = "# Owners" if is_root else f"# Owners: {folder}"
-            new_text = f"{title}\n\n{block}\n{TEAMS_BLANK}"
+            new_text = f"{title}\n\n{block}\n" + (f"{lt_block}\n" if lt_block else "") + TEAMS_BLANK
             entry["action"] = "created"
+        if lt_block and entry["action"] != "created":
+            wanted = [(k.lower(), str(first) if first == last else f"{first}–{last}")
+                      for k, first, last, _ in lt_handles]
+            if _listed_long_time(new_text) != wanted:
+                new_text = _with_long_time(new_text, lt_block)
+                if entry["action"] == "unchanged":
+                    entry["action"] = "long-time contributors updated"
         if args.team and folder == start:
             new_text, team_action = add_team(new_text, args.team.strip(), (args.team_lead or "").lstrip("@"),
                                              [m.lstrip("@") for m in args.member or []])
             entry["team"] = team_action
             if entry["action"] == "unchanged" and team_action in ("added", "extended"):
                 entry["action"] = "team added"
-        if not args.dry_run and entry["action"] in ("created", "contributors updated", "team added"):
+        writes = ("created", "contributors updated", "team added", "long-time contributors updated")
+        if not args.dry_run and entry["action"] in writes:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(new_text, encoding="utf-8", newline="\n")
-        entry["written"] = not args.dry_run and entry["action"] in ("created", "contributors updated", "team added")
+        entry["written"] = not args.dry_run and entry["action"] in writes
         results.append(entry)
 
     name = git("config", "user.name", cwd=root, check=False).strip()

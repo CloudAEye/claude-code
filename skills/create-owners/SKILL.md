@@ -14,12 +14,18 @@ working tree and never commits, pushes or opens a pull request.
 
 ## What it writes
 
-Every `.OWNERS.md` has two sections:
+Every `.OWNERS.md` has these sections:
 
 - **Contributors**, measured from `git blame` over lines written in the last 12
   months: each person's share of the folder's code and the **lead contributor**,
   the largest share. The script rewrites this section on a later run, and only
-  when a share moved 5 points or someone joined or left the list.
+  when a share moved 5 points or someone joined or left the list. These are the
+  code's owners now.
+- **Long-time contributors**, measured from `git log` over the folder's whole
+  history: the people who changed a large share of it over many months, with the
+  years they worked on it, even when blame no longer shows their lines or they have
+  moved on. They are candidates when a change needs an expert's review; the file
+  never calls anyone an expert. Left out when the folder has too little history.
 - **Teams**, written by people: one line per team, its lead marked —
   `- Payments: @alice (lead), @bob`. It starts blank. The script never removes
   or rewrites a line of it.

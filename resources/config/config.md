@@ -12,6 +12,26 @@
 
 ## Ultrareview
 
+### Risk-tier approval
+<!-- What a change touches decides its risk tier. With this on, an Elevated or Critical change
+     always gets a human review, and the report recommends who should look at it besides the
+     reviewer the human review policy below assigns:
+
+     | Tier         | Typical changes                                        | Approval path                 |
+     |--------------|--------------------------------------------------------|-------------------------------|
+     | 0 Low        | docs, comments, test-only changes, copy, formatting    | automatic merge               |
+     | 1 Standard   | feature code in non-critical services, internal tools  | automatic on a low risk score,|
+     |              |                                                        | otherwise one human reviewer  |
+     | 2 Elevated   | shared libraries, public APIs, data models,            | code owner                    |
+     |              | cross-service changes                                  |                               |
+     | 3 Critical   | authentication, authorization, payments, cryptography, | named expert and security     |
+     |              | data migrations, production infrastructure             | sign-off; staged rollout      |
+
+     code owner: the changed files' owner (CODEOWNERS, then .OWNERS.md). expert: someone
+     CloudAEye confirms knows that code, from .OWNERS.md and the history. security: a member of
+     the .OWNERS.md team Security. Only people in your organisation are recommended. -->
+<!-- - Risk tiers: false -->              <!-- true | false. Default false -->
+
 ### Checks
 <!-- A check set to false is not run. With Bugs, Security, AI slop score or Risk score false,
      nothing is approved automatically. -->
@@ -37,7 +57,8 @@
      names human reviewers for it on the pull request. With false it names nobody, and a human
      must still look.
      Max human reviewers to assign: the most people named, one by default. One is named unless
-     the instructions ask for more, and never more than this.
+     the instructions ask for more, and never more than this. With risk tiers on, the tier's
+     people are recommended beside them, never assigned in their place.
      Instructions: plain words, as long as you like, carried on indented lines under the label.
      They can ask for more review, never less. -->
 <!-- - Auto-assign human reviewer: true -->       <!-- true | false. Default true -->

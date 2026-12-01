@@ -1,6 +1,6 @@
 ---
 name: create-owners
-description: Write .OWNERS.md files for this repository from its git history — who writes each part of the code, with their share and the lead contributor — at the root (or a folder you name) and in every sub-folder down to three levels whose people differ from the rest. Leaves a Teams section for people to fill in. Git blame runs on your machine and only its line counts reach CloudAEye; it writes in your working tree and never commits or pushes.
+description: Write .OWNERS.md files for this repository from its git history — who writes each part of the code, with their share and the lead contributor, and who changed it most over the years — at the root (or a folder you name) and in every sub-folder down to three levels whose people differ from the rest. Leaves a Teams section for people to fill in. Git blame and git log run on your machine and only their line counts reach CloudAEye; it writes in your working tree and never commits or pushes.
 when_to_use: Use when the user wants to set up or refresh code ownership, create .OWNERS.md files, or prepare the repository for /cloudaeye:assign-reviewer. Not for choosing a reviewer.
 argument-hint: "[folder] [--depth N]"
 allowed-tools: Read, Grep, Glob, LS
@@ -8,21 +8,27 @@ allowed-tools: Read, Grep, Glob, LS
 
 ## What leaves your machine
 
-`git blame` runs here, on each text file under the folder. Only its line counts go to
-CloudAEye: how many lines each author wrote in each file and when, under the author's name and
-email address as git records them. Never a line of code and never a commit message. CloudAEye
+`git blame` runs here, on each text file under the folder, and `git log` over the folder's
+history. Only their line counts go to CloudAEye: how many lines each author wrote in each file
+and when, and how many lines each author changed in each file in each month, under the author's
+name and email address as git records them. Never a line of code and never a commit message. CloudAEye
 keeps a digest of each address, never the address, and the line counts only for this command.
 It works out the files and answers with what to write; the files are written here, in your
 working tree. Nothing is written on GitHub, and this command costs no credits.
 
 ## What it writes
 
-Every `.OWNERS.md` has two sections:
+Every `.OWNERS.md` has these sections:
 
 - **Contributors**, measured from `git blame` over lines written in the last 12
   months: each person's share of the folder's code and the **lead contributor**,
   the largest share. A later run rewrites this section, and only when a share
-  moved 5 points or someone joined or left the list.
+  moved 5 points or someone joined or left the list. These are the code's owners now.
+- **Long-time contributors**, measured from `git log` over the folder's whole
+  history: the people who changed a large share of it over many months, with the
+  years they worked on it, even when blame no longer shows their lines or they have
+  moved on. They are candidates when a change needs an expert's review; the file
+  never calls anyone an expert. Left out when the folder has too little history.
 - **Teams**, written by people: one line per team, its lead marked —
   `- Payments: @alice (lead), @bob`. It starts blank. A run never removes or
   rewrites a line of it.
@@ -71,9 +77,9 @@ CloudAEye no longer reads the old name.
    with `/` between names, mapped to its text. Their Teams lines are kept, and a folder that has
    one keeps it.
 
-4. **Count the blame, then send it.** Two commands, in order. Both run in `TOP`: when that is
-   not the folder Claude Code is working in, put `cd '<TOP>' && ` in front of each. Both write
-   only under `.cloudaeye/` (which ignores itself).
+4. **Count the blame and the history, then send them.** Three commands, in order. All run in
+   `TOP`: when that is not the folder Claude Code is working in, put `cd '<TOP>' && ` in front of
+   each. All write only under `.cloudaeye/` (which ignores itself).
 
    First the count, writing in `<FOLDER>`. It runs one `git blame` a file, so give it the longest
    timeout a command can have (10 minutes): about a minute for 300 files. If even that runs out, run
@@ -86,10 +92,17 @@ CloudAEye no longer reads the old name.
 
    `0`: no text file under `FOLDER` has any history to count. Say so and stop.
 
-   Then send it, writing in `<UPLOAD_URL>` and `<UPLOAD_TOKEN>` from `SESSION`:
+   Then the history, writing in `<FOLDER>`. It prints each commit's author, address and time and
+   the lines it changed in each file, never its message, in `.cloudaeye/log.txt`:
 
    ```bash
-   mkdir -p .cloudaeye && printf 'url = "%s"\nheader = "X-Upload-Token:%s"\n' '<UPLOAD_URL>' '<UPLOAD_TOKEN>' | tee .cloudaeye/blame.cfg && curl -sS --fail-with-body -K .cloudaeye/blame.cfg -F 'blame=@.cloudaeye/blame.txt'
+   git log --no-merges -w -M --numstat --format='cae-commit%x09%aN%x09%aE%x09%at' -- '<FOLDER>' | tee .cloudaeye/log.txt | wc -l
+   ```
+
+   Then send both, writing in `<UPLOAD_URL>` and `<UPLOAD_TOKEN>` from `SESSION`:
+
+   ```bash
+   mkdir -p .cloudaeye && printf 'url = "%s"\nheader = "X-Upload-Token:%s"\n' '<UPLOAD_URL>' '<UPLOAD_TOKEN>' | tee .cloudaeye/blame.cfg && curl -sS --fail-with-body -K .cloudaeye/blame.cfg -F 'blame=@.cloudaeye/blame.txt' -F 'log=@.cloudaeye/log.txt'
    ```
 
    It prints the upload's settings file, then the server's answer as JSON. Never print the

@@ -83,7 +83,7 @@ side, top to bottom, in one command:
 ├── Architecture    /cloudaeye:review-arch       what the change does to the architecture
 ├── Control flow    /cloudaeye:control-flow      calls added, removed or moved
 ├── Task check      /cloudaeye:check-task        only with task:…; uncommitted changes only
-└── Human review    /cloudaeye:assign-reviewer   only when a human review is required; pull requests only; suggests, never requests
+└── Human review    /cloudaeye:assign-reviewer   only when a human review is required; pull requests only; assigns the policy's reviewers
 ```
 
 Bugs and Security are one review when both run, never two.

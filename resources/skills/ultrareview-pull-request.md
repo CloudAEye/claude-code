@@ -37,8 +37,8 @@ uncommitted changes only). The rest of step 3 stands.
 
 On a pull request the server also does what this skill used to do in steps of its own: it starts
 the PR checklist first and collects it later, which posts its own comment and supplies risk's
-unit-test coverage; when a human review is required and assigning is not turned off, it suggests
-reviewers (and requests nobody); and it posts the whole report as one comment — or edits the one
+unit-test coverage; when a human review is required and assigning is not turned off, it assigns
+the human review policy's reviewers and requests their review; and it posts the whole report as one comment — or edits the one
 an earlier run posted — whatever the verdict.
 
 In the step-by-step flow (`cae guide ultrareview-steps`), that guide has the pull-request steps,
