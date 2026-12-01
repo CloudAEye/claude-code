@@ -60,4 +60,4 @@ instruction asked for <asked> reviewers; your settings assign at most <max>*, an
 of `policy_problems` (a setting that was left out). Never print this block when there
 were no settings.
 
-**Risk tier** — the report's own *Approval path* section says the tier, why, and who must approve: print it as the report has it, never a list of your own. When `risk_tier.enabled` is false say nothing about it. On a pull request, a `posted.merge_check` whose `status` is neither `ok` nor `no_permission` (which the next-run line already says): print its `note` once.
+**Risk tier** — the report's Risk tier row says the tier and why, and its *Also recommended* line names who else should look: print them as the report has them, never a list of your own, and never request a review from anyone that line names. When `risk_tier.enabled` is false say nothing about it. On a pull request, a `posted.merge_check` whose `status` is neither `ok` nor `no_permission` (which the next-run line already says): print its `note` once.

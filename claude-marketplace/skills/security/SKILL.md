@@ -111,7 +111,7 @@ arguments call for, in one turn, before step 1.
    - `session_id`: `SESSION.session_id`
    - `intent`: the summary from step 2; left out altogether for the same change as last time
    - `profile`: `"security"` — **always this value from this skill.**
-   - whatever a guide you ran, or the `settings-guide:`, told you to pass: `min_severity`, `review_model`, `model_provider`, `invert_model`, `rules`, `llm_key`, `context.scope_path`. Pass none of them otherwise; never default to a floor or a model nobody asked for.
+   - whatever a guide you ran, or the `settings-guide:`, told you to pass: `min_severity`, `review_model`, `model_provider`, `invert_model`, `rules`, `context.scope_path`. Pass none of them otherwise; never default to a floor or a model nobody asked for.
    - `context`: otherwise only `pr_title` / `pr_description`. Do not pass `review_config` or `report_types`; either one overrides the profile.
 
    You do **not** need to read the changed source files yourself before calling — the server has the post-edit contents staged and examines them with its own tooling.

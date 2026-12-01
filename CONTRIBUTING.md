@@ -31,6 +31,12 @@ Claude Code installs the main edition from the repository root and reads skills 
   them (file types, read-only `allowed-tools`, the fixed address, nothing that reads as `curl` piped
   into a program); `claude plugin validate claude-marketplace --profile directory` checks the rest.
   Only the portal's Validate applies the rules for unverified organisations.
+- **The release edition sends no key for another service.** The directory's security scan failed
+  0.37.0 on "Exposes or collects credentials" (1 Dec 2026): a plugin may send its own service's key
+  only to that service, and another vendor's key only to that vendor, so the setting that sent a
+  developer's OpenAI, Anthropic or DeepSeek key to CloudAEye is gone. A team's own key is the
+  console's. `tests/test_claude_marketplace.py` fails on a `userConfig`, an MCP header or a skill
+  that passes `llm_key`.
 - **`claude-marketplace/README.md` is the directory listing's description.** It is written for
   someone deciding whether to install. The root README is the main edition's.
 - **`/cloudaeye:help` prints its README's `## Commands` table verbatim**, in each edition. Keep that
@@ -44,7 +50,7 @@ Claude Code installs the main edition from the repository root and reads skills 
   after its own checks and a Publish click.
 - **The server must be at least as new as what the release edition calls**: `repo_settings` for
   `/cloudaeye:config`, `create_owners` and the `blame` upload for `/cloudaeye:create-owners`, the
-  settings files on the upload, `repo_url` as git prints it, the `X-CloudAEye-LLM-Key` header, and
+  settings files on the upload, `repo_url` as git prints it, and
   the one-call `ultrareview` tool (without it the skill runs each pass itself). The main edition
   runs on what CloudAEye's server has had since 16 Nov 2026.
 

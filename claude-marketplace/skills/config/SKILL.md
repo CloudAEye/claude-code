@@ -120,7 +120,7 @@ this order (the LLM and Triage PRs only at the root — `show` leaves them out e
 | 3 | Ultrareview — limits | Risk score (`ultrareview.limits.risk`), AI slop score (`ultrareview.limits.slop`) — 0 to 100; Review severity (`ultrareview.limits.severity`) — medium or low |
 | 4 | Ultrareview — human review policy | Auto-assign human reviewer (`ultrareview.assign_reviewers`) — true or false; Max human reviewers to assign (`ultrareview.max_reviewers`) — 1, 2 or 3, 1 by default; Instructions (`ultrareview.instructions`) — one paragraph in plain words |
 | 5 | Review | Severity floor (`review.severity_floor`) — all, critical, high, medium, low; Paths never reviewed (`review.skip`) |
-| 6 | Review — LLM | LLM (`review.llm`) — CloudAEye or your own; Provider (`review.provider`) — your own only; Model (`review.model`) — one name; Model inversion (`review.invert_model`) — true or false; your own key goes in the plugin's settings or the console, never in this file |
+| 6 | Review — LLM | LLM (`review.llm`) — CloudAEye or your own; Provider (`review.provider`) — your own only; Model (`review.model`) — one name; Model inversion (`review.invert_model`) — true or false; your own key is saved in the console, never in this file |
 | 7 | Control flow | Effort (`control_flow.effort`) — low, medium or high; Across repositories (`control_flow.cross_repo`) — true or false |
 | 8 | Triage PRs | OKRs (`triage.okrs`) — text, or a file in the repository |
 
@@ -147,9 +147,8 @@ section means:
    and left out of the change before it is reviewed, before a commit only.*
 5. *Which models review the code, for the review commands and ultrareview's review.
    CloudAEye uses CloudAEye's models; your own uses your account with a provider. The key
-   never goes in this file: each developer can enter theirs in the plugin's settings (stored
-   in their system's credential store), or the team saves one in the console (Settings → LLM
-   → Bring your own LLM), which is used when no developer key is set. Model inversion: when AI
+   never goes in this file: the team saves it in the console (Settings → LLM → Bring your own
+   LLM). Model inversion: when AI
    authorship is detected, a different model family reviews the code; a Model or Provider
    set here wins over it. Left out, each uses the console's setting.*
 6. *How much effort the control-flow map spends following calls, and whether it looks
@@ -171,10 +170,9 @@ Turn the reply into one `RS` call for the section, with `directory` = `DIR`, the
   replace them all, `RS clear` with `args` = `["review.skip"]` first; to remove one, clear and
   add back the rest.
 
-With **LLM: your own** written, say once: *Enter your key in the plugin's settings — run
-`/plugin`, open CloudAEye and set **Your LLM API key** (kept in your system's credential store) —
-or save one for the whole team in the console: https://console.cloudaeye.com/code-review/settings?tab=LLM
-(Settings → LLM → Bring your own LLM).* Never write a key into `.cloudaeye.config`, and never
+With **LLM: your own** written, say once: *Save your provider's key in the console:
+https://console.cloudaeye.com/code-review/settings?tab=LLM (Settings → LLM → Bring your own LLM).*
+Never write a key into `.cloudaeye.config`, and never
 ask the user to paste one into this conversation.
 
 Write only what the user asked for, in their words for instructions — never reword an
@@ -211,8 +209,7 @@ Print:
 - Write only `.cloudaeye.config` and `.cloudaeye.rules`, only what `repo_settings` answered in
   `writes`, and only under `TOP`. Never commit or push them yourself.
 - Never change a setting the user did not ask about, and never put a secret, token or
-  password in these files: they are committed. An LLM key belongs in the plugin's settings or
-  the console. If the user pastes a key here anyway, write nothing, tell them where it goes, and
+  password in these files: they are committed. An LLM key belongs in the console. If the user pastes a key here anyway, write nothing, tell them where it goes, and
   say it is now in this conversation, so they may want to rotate it. Never print a key back.
 - The limits are the user's own numbers. Never say how CloudAEye's scores are built
   or what its own limits are.

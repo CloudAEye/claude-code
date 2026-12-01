@@ -1,6 +1,6 @@
 ---
 name: create-owners
-description: Write .OWNERS.md files for this repository from its git history — who writes each part of the code, with their share and the lead contributor, and who changed it most over the years — at the root (or a folder you name) and in every sub-folder down to three levels whose people differ from the rest. Leaves a Teams section for people to fill in. Git blame and git log run on your machine and only their line counts reach CloudAEye; it writes in your working tree and never commits or pushes.
+description: Write .OWNERS.md files for this repository from its git history — who writes each part of the code, with their share and the lead contributor, and who changed it most over the years — at the root (or a folder you name) and in every sub-folder down to three levels whose people differ from the rest. Leaves a Teams section for people to fill in. Git blame and git log run on your machine; only their line counts reach CloudAEye, under each author's name and email address as git records them; it writes in your working tree and never commits or pushes.
 when_to_use: Use when the user wants to set up or refresh code ownership, create .OWNERS.md files, or prepare the repository for /cloudaeye:assign-reviewer. Not for choosing a reviewer.
 argument-hint: "[folder] [--depth N]"
 allowed-tools: Read, Grep, Glob, LS

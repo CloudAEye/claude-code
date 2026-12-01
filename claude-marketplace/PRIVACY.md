@@ -20,8 +20,6 @@ covered by the [CloudAEye privacy policy](https://www.cloudaeye.com/privacy-poli
   lines each author wrote and when, under the author's name and email address as git records them.
   No code and no commit messages. The service keeps a one-way digest of each email address, never
   the address itself.
-- **Your own AI model key**, only if you enter one in the plugin's settings. Claude Code keeps it
-  in your system's credential store and sends it only to the CloudAEye service.
 
 The plugin reads no credentials from your machine and sends nothing to any other service. Reports
 it downloads are saved in the repository's gitignored `.cloudaeye/` folder and stay there until
@@ -65,7 +63,6 @@ stays under your Git provider's or tracker's control.
 | Data | Kept |
 |---|---|
 | Uploaded changes, staged files, review results and `git blame` counts | deleted after 7 days without activity |
-| Your own AI model key | stored encrypted with the session, and not used after 24 hours |
 | Settings files | not stored |
 | The review session's record (repository, branch, the task you checked against) | deleted after 30 days without activity |
 | Command results in the queue | removed after 7 days; the job record after 30 days |

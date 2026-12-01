@@ -1,7 +1,7 @@
 {
   "name": "cloudaeye",
   "displayName": "CloudAEye",
-  "version": "0.37.0",
+  "version": "0.37.1",
   "description": "Govern code at AI speed: code review and governance in Claude Code, with bug and OWASP security review, AI-slop score, task validation, change risk and reviewer suggestions.",
   "author": {
     "name": "CloudAEye",
@@ -20,14 +20,5 @@
     "security",
     "pre-commit",
     "ai"
-  ],
-  "userConfig": {
-    "llm_api_key": {
-      "type": "string",
-      "title": "Your LLM API key",
-      "description": "Optional. Only to review with your own LLM (OpenAI, Anthropic or DeepSeek). Kept in your system's credential store and sent only to CloudAEye. Leave empty to use the key saved in the CloudAEye console.",
-      "sensitive": true,
-      "default": ""
-    }
-  }
+  ]
 }

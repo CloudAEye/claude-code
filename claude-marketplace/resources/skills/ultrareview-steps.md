@@ -3,7 +3,7 @@
 This server cannot run ultrareview as one command (it is an older server, or the repository is a
 public demo), so its passes run here, one command each, in place of the skill's step 3. The skill's
 steps 1 and 2 stand as they are. Work out step 3's arguments first, as the skill and its guides say
-(`intent`, `policy`, `rules`, the task, the model options, `llm_key`, `min_severity`, `depth`,
+(`intent`, `policy`, `rules`, the task, the model options, `min_severity`, `depth`,
 `cross_repo`, the scope label), then hand each to the step below that takes it. Never call
 `ultrareview` again in this run.
 
@@ -32,7 +32,7 @@ Every step below that calls a session tool submits **one** analysis and resolves
 | Argument | Step below |
 |---|---|
 | `intent` | 2 and 9 (`inspect_diff`) and 8 (`check_task`): the **identical text** each time — changing it between steps invalidates the stored results the later steps reuse — and none at all on the same change |
-| `rules`, `review_model`, `model_provider`, `invert_model`, `llm_key`, `min_severity` | 2 and 9, the review only |
+| `rules`, `review_model`, `model_provider`, `invert_model`, `min_severity` | 2 and 9, the review only |
 | `policy` | 10 and 12 |
 | `task_description`, `task_source` | 8 |
 | `depth`, `cross_repo` | 7 |
@@ -70,8 +70,8 @@ report is printed once, at the end.
    step and step 9 — the AI slop score runs its own pass). Call
    `mcp__plugin_cloudaeye_cloudaeye__inspect_diff` with `session_id`, `intent`,
    `profile`: `"review"` unless the checks above say otherwise, what step 3's
-   arguments hold for the review (`min_severity`, the model options, `rules`,
-   `llm_key`), and `context` (the scope label).
+   arguments hold for the review (`min_severity`, the model options and `rules`),
+   and `context` (the scope label).
    Never pass `review_config` or `report_types`.
    `rules_problems` in the answer names rules left out; say so in the Review section.
    **If it returns verdict `error` or a `degraded` block, the run failed:**

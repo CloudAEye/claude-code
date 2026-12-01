@@ -214,7 +214,7 @@ Otherwise call `mcp__plugin_cloudaeye_cloudaeye__ultrareview` **once**, with:
 | `policy` | `SETTINGS.ultrareview`, whole and as it is, when present; nothing otherwise. |
 | `rules` | `SETTINGS.rules`, when there are any. |
 | `task_description`, `task_source` | Working tree or path only, from `task:`, as the options guide routes it. |
-| `review_model`, `model_provider`, `invert_model`, `llm_key`, `min_severity` | Only what the options guide or the settings guide told you to pass; an option the user typed wins over the settings. |
+| `review_model`, `model_provider`, `invert_model`, `min_severity` | Only what the options guide or the settings guide told you to pass; an option the user typed wins over the settings. |
 | `depth`, `cross_repo` | From `SETTINGS.control_flow`, when the settings guide gave them. |
 | `post` | `true` on a pull request (the PR number is the request to post: never ask); never on the working tree or a path. |
 | `context` | The scope label below, when there is one. |

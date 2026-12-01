@@ -65,12 +65,19 @@ def test_the_mcp_server_is_at_a_fixed_public_address():
     assert url == "https://api.cloudaeye.com/mcp" and url.isascii()
     manifest = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert "${" not in json.dumps(manifest)
-    # The one setting is the developer's own LLM key, as the directory advises for a credential:
-    # sensitive (the system's credential store), and used only as a header on the connection here.
-    options = manifest.get("userConfig") or {}
-    assert list(options) == ["llm_api_key"] and options["llm_api_key"]["sensitive"] is True
-    assert options["llm_api_key"].get("default") == "", "an unset key arrives empty, never as its placeholder"
-    assert servers["cloudaeye"].get("headers") == {"X-CloudAEye-LLM-Key": "${user_config.llm_api_key}"}
+    # No setting and no header. The directory's security scan failed 0.37.0 on "Exposes or collects
+    # credentials" (1 Dec 2026): a plugin may send another vendor's key only to that vendor, and the
+    # developer's OpenAI, Anthropic or DeepSeek key went to CloudAEye. A team's own key is the console's.
+    assert "userConfig" not in manifest
+    assert "headers" not in servers["cloudaeye"] and "headersHelper" not in servers["cloudaeye"]
+
+
+def test_no_skill_passes_or_asks_for_an_llm_key():
+    for path in [*SKILLS, *EDITION.glob("resources/**/*.md"), EDITION / "README.md", EDITION / "PRIVACY.md"]:
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(EDITION).as_posix()
+        assert "llm_key" not in text and "LLM API key" not in text and "LLM-Key" not in text, rel
+        assert "plugin's settings" not in text, rel
 
 
 def test_no_skill_or_guide_runs_the_plugins_script_or_reads_a_credential():

@@ -28,13 +28,8 @@ What they decide, as arguments of step 3's one call:
   no option for it: `model` as `review_model`, `provider` as `model_provider` (present
   only with `llm` set to `your own`), `invert_model` as `invert_model`. Say once which
   came from the settings. An option the user typed always wins.
-- **Your own LLM key** comes from the plugin's setting *Your LLM API key*, which Claude Code keeps in
-  your system's credential store and sends to CloudAEye itself: `SESSION.llm_key` is `plugin_setting`
-  when it did, and `SESSION.llm_key_problem` says when the value was not a key (say so). Pass
-  `llm_key: true` when `SESSION.llm_key` is `plugin_setting`, or `SETTINGS.review.api_key.sent` is
-  `true` (a key a team wrote in the file), and `model_provider` is openai, anthropic or deepseek.
-  Otherwise pass nothing: the key saved in the CloudAEye console is used. Never read, print or repeat
-  a key, and never pass one to a tool.
+- **Your own LLM** runs on the key saved in the CloudAEye console (Settings → LLM → Bring your own LLM). The plugin has no
+  setting for a key: never read, print or repeat one, and never pass one to a tool.
 - **`SETTINGS.rules`** — the team's review rules — go as `rules`, each `{id, text,
   paths}` as given, when there are any.
 - **Paths never reviewed** — step 1 leaves them out of the uploaded change, before a
@@ -61,4 +56,4 @@ instruction asked for <asked> reviewers; your settings assign at most <max>*, an
 of `policy_problems` (a setting that was left out). Never print this block when there
 were no settings.
 
-**Risk tier** — the report's own *Approval path* section says the tier, why, and who must approve: print it as the report has it, never a list of your own. When `risk_tier.enabled` is false say nothing about it. On a pull request, a `posted.merge_check` whose `status` is neither `ok` nor `no_permission` (which the next-run line already says): print its `note` once.
+**Risk tier** — the report's Risk tier row says the tier and why, and its *Also recommended* line names who else should look: print them as the report has them, never a list of your own, and never request a review from anyone that line names. When `risk_tier.enabled` is false say nothing about it. On a pull request, a `posted.merge_check` whose `status` is neither `ok` nor `no_permission` (which the next-run line already says): print its `note` once.
