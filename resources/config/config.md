@@ -30,7 +30,7 @@
      code owner: the changed files' owner (CODEOWNERS, then .OWNERS.md). expert: someone
      CloudAEye confirms knows that code, from .OWNERS.md and the history. security: a member of
      the .OWNERS.md team Security. Only people in your organisation are recommended. -->
-<!-- - Enable risk tiers: false -->       <!-- true | false. Default false -->
+<!-- - Risk tiers: false -->              <!-- true | false. Default false -->
 
 ### Checks
 <!-- A check set to false is not run. With Bugs, Security, AI slop score or Risk score false,

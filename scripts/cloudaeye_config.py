@@ -70,7 +70,7 @@ PROVIDERS = ("openai", "anthropic", "azure", "aws_bedrock", "gcp_vertex", "groq"
 SETTINGS = (
     # one switch: the tiers' approval paths are fixed (the server's ``ultrareview_policy.TIER_PATHS``),
     # and how many approvals are required is the human review policy's maximum
-    Setting("ultrareview.risk_tiers", "Ultrareview", "Risk-tier approval", "Enable risk tiers", "bool"),
+    Setting("ultrareview.risk_tiers", "Ultrareview", "Risk-tier approval", "Risk tiers", "bool"),
     Setting("ultrareview.checks.checklist", "Ultrareview", "Checks", "PR checklist", "bool"),
     Setting("ultrareview.checks.bugs", "Ultrareview", "Checks", "Bugs", "bool"),
     Setting("ultrareview.checks.security", "Ultrareview", "Checks", "Security", "bool"),
