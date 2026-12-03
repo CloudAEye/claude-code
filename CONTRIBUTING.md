@@ -24,14 +24,18 @@ Claude Code installs the main edition from the repository root and reads skills 
 
 ## The `claude-release` branch
 
-`claude-release` (4 Dec 2026) is `main` with the release edition cut to three commands: `inspect`,
-`security` and `review`, the six guides they read, and a README and privacy policy for those three.
-The root is `main`'s. It exists to get a first version through the directory's automated checks:
+`claude-release` (4 Dec 2026) is `main` with the release edition cut to four commands: `init`,
+`inspect`, `security` and `review`, the six guides they read, and a README and privacy policy for
+those. The root is `main`'s. It exists to get a first version through the directory's automated checks:
 
 - On 19 Nov the policy review held the release edition with `DP_TAG_FILES_GAP` ("didn't read some
   of its files … too large or there are too many"). That was 39 files and ~305 KB of text, though no
-  file came near the published limits (256 KiB a file, 512 files). Now it is 15 files and ~62 KB.
+  file came near the published limits (256 KiB a file, 512 files). Now it is 16 files and ~67 KB.
 - The `create-owners` skill was the one `RUNTIME_FETCH_EXEC` warning left. It is not on this branch.
+- `init` stays: the server's advice on an unconnected repository is "Run /cloudaeye:init", and only
+  `init` works out the remote's default branch to offer. The connect guide the review skills read now
+  works it out too, and stops after connecting a repository (`initialized`) until its code graph is
+  built; `main`'s copy of that guide still has neither.
 
 Bring commands back one or a few at a time with `git checkout main -- claude-marketplace/skills/<name>`
 plus the guides they read, a README row and the privacy policy's lines for what they send, and

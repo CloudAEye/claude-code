@@ -21,7 +21,7 @@ The plugin reads no credentials from your machine and sends nothing to any other
 
 - **Your sign-in.** You sign in with your CloudAEye account (OAuth). It identifies your
   organisation and your account.
-- **Repository context.** When you connect a repository, CloudAEye indexes its code so that reviews
+- **Repository context.** When you connect a repository with `/cloudaeye:init`, CloudAEye indexes its code so that reviews
   can see callers and definitions beyond the change. To answer a command it also reads the pull
   request under review, and the changed files as they were before the change, from your Git
   provider, through the integration your organisation connected.

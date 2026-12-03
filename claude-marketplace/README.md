@@ -10,11 +10,12 @@ CloudAEye reviews against its picture of the whole repository, not only the diff
 
 | Command | Purpose |
 |---|---|
+| `/cloudaeye:init` | Connect the current repository to CloudAEye and choose the branch your changes are compared against. Run it once per repository. |
 | `/cloudaeye:inspect` | Find bugs: logic errors, missed edge cases, invalid input, concurrency problems, broken signatures. Returns a verdict and numbered findings. The quick pass after each coding task. |
 | `/cloudaeye:security` | Find security issues in application code (OWASP), in LLM, AI-agent and MCP code, and secrets on the changed lines. |
 | `/cloudaeye:review` | Bugs and security in one full review, before a significant pull request. |
 
-- With no argument, a command reviews your **uncommitted changes**.
+- With no argument, a review covers your **uncommitted changes**.
 - With a path (`/cloudaeye:review src/auth/`), it reviews only the changes under that path.
 - With a pull-request number (`/cloudaeye:review #412`), it reviews that **open pull request**. The pull request must merge into your connected branch, must not come from a fork, and can change at most 50 files.
 - `--critical`, `--high`, `--medium` or `--low` reports only findings at or above that severity.
@@ -24,7 +25,8 @@ CloudAEye reviews against its picture of the whole repository, not only the diff
 
 1. **Install the plugin** in Claude Code from Anthropic's plugin directory: run `/plugin`, find **CloudAEye** under **Discover**, install it, and restart Claude Code.
 2. **Sign in.** Run `/mcp`, select CloudAEye, choose **Authenticate** and finish in the browser. No account yet? [Sign up free](https://console.cloudaeye.com/auth/sign-up). Claude Code keeps you signed in.
-3. **Review.** In your Git repository, run `/cloudaeye:inspect`. The first run in a repository connects it to CloudAEye: it asks which branch your changes are compared against, and may send you to the CloudAEye console to finish connecting. CloudAEye then builds its picture of the code, which takes 10–15 minutes depending on the repository's size.
+3. **Connect your repository.** In your Git repository, run `/cloudaeye:init`. It asks which branch your changes are compared against, and may send you to the CloudAEye console to finish connecting. CloudAEye then builds its picture of the code, which takes 10–15 minutes depending on the repository's size.
+4. **Review.** Run `/cloudaeye:inspect` after each coding task, `/cloudaeye:security` when a change touches security, or `/cloudaeye:review` before you open a pull request.
 
 The commands run in Claude Code opened in a Git repository with a GitHub, GitLab or Bitbucket remote. They need Git 2.30 or newer (on Windows, Git for Windows provides it, and the Bash the commands run in).
 
@@ -55,6 +57,8 @@ Plugins from Anthropic's directory update with Claude Code's own updates. Then s
 - **A command or its tool is missing:** update the plugin, then start a new session.
 - **The upload fails with error 22 and `invalid upload token`:** the upload grant belongs to another session. Run the command again.
 - **The upload fails with error 6 or 7:** check network access.
+- **The review says the repository isn't connected:** run `/cloudaeye:init` in it, then run the review again.
+- **The review says CloudAEye hasn't mapped the repository yet:** it is still building its picture of the code after `/cloudaeye:init`. Run the review again in a few minutes.
 - **The review says it used your last commit as its baseline:** your clone has no `origin/<connected branch>`. Make sure the connected branch exists on your remote and in your clone.
 - **`error: unknown option 'merge-base'`:** update Git to 2.30 or newer.
 

@@ -185,23 +185,25 @@ def test_a_skill_names_curl_only_inside_its_commands():
             assert not re.search(r"\bfetch\b[^\n]{0,80}?(\||\b(re)?run\b)", line), f"{rel}: {line.strip()}"
 
 
-RELEASE_COMMANDS = {"inspect", "security", "review"}
+RELEASE_COMMANDS = {"init", "inspect", "security", "review"}
 
 
-def test_the_release_edition_has_only_the_three_review_commands():
-    """On the `claude-release` branch (4 Dec 2026) the release edition carries only inspect, security
-    and review, to get through the directory's automated policy review: on 19 Nov it held 39 files of
-    ~305 KB of text as `DP_TAG_FILES_GAP` (it "didn't read some of its files"), though no file came near
-    the published 256 KiB or 512-file limits. Commands come back one at a time from `main`, where the
-    two editions offer the same set; each is still a command the main edition has."""
+def test_the_release_edition_has_only_init_and_the_three_review_commands():
+    """On the `claude-release` branch (4 Dec 2026) the release edition carries only init, inspect,
+    security and review, to get through the directory's automated policy review: on 19 Nov it held 39
+    files of ~305 KB of text as `DP_TAG_FILES_GAP` (it "didn't read some of its files"), though no file
+    came near the published 256 KiB or 512-file limits. init stays because the server's own advice on an
+    unconnected repository says "Run /cloudaeye:init" (`next_run`, `setup_guidance`). Commands come back
+    one at a time from `main`, where the two editions offer the same set; each is still a command the
+    main edition has."""
     mains = {p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
     assert {p.parent.name for p in SKILLS} == RELEASE_COMMANDS
     assert RELEASE_COMMANDS <= mains
 
 
 def test_nothing_names_a_command_this_edition_does_not_have():
-    """A skill, guide or README that sends the user to `/cloudaeye:implement` or `/cloudaeye:init`
-    sends them to a command that is not installed."""
+    """A skill, guide or README that sends the user to `/cloudaeye:implement` sends them to a command
+    that is not installed."""
     for path in EDITION.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
         named = set(re.findall(r"/cloudaeye:([a-z-]+)", text))
