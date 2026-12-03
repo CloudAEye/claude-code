@@ -1,8 +1,8 @@
 {
   "name": "cloudaeye",
   "displayName": "CloudAEye",
-  "version": "0.37.1",
-  "description": "Govern code at AI speed: code review and governance in Claude Code, with bug and OWASP security review, AI-slop score, task validation, change risk and reviewer suggestions.",
+  "version": "0.38.0",
+  "description": "Bug and OWASP security review of your code changes in Claude Code, before you commit or on an open pull request.",
   "author": {
     "name": "CloudAEye",
     "email": "support@cloudaeye.com",
@@ -12,7 +12,7 @@
   "repository": "https://github.com/CloudAEye/cloudaeye-plugin",
   "documentationUrl": "https://docs.cloudaeye.com/user-guide/mcp/usage-guide.html",
   "supportUrl": "https://docs.cloudaeye.com/other/support.html",
-  "privacyPolicyUrl": "https://github.com/CloudAEye/cloudaeye-plugin/blob/main/claude-marketplace/PRIVACY.md",
+  "privacyPolicyUrl": "https://github.com/CloudAEye/cloudaeye-plugin/blob/claude-release/claude-marketplace/PRIVACY.md",
   "termsOfServiceUrl": "https://www.cloudaeye.com/terms.html",
   "license": "MIT",
   "keywords": [

@@ -28,6 +28,5 @@ leaves the machine. Follow the skill's steps with these differences.
 7. A pull-request run is its own session, separate from the working-tree one for the same
    repository, so it never overwrites unfinished local work. Running the same pull request again
    resumes it; new commits are fetched again, and with none nothing is re-derived.
-8. `/cloudaeye:implement` does not work on a pull-request run: its plans describe edits to a
-   working tree, and this source lives on GitHub. If the user wants to fix what was found, they
-   check the branch out and run the command locally. Say that rather than offering a plan.
+8. A pull-request run's source lives on GitHub, not in this working tree. If the user wants to fix
+   what was found, they check the branch out first; say that rather than editing files here.

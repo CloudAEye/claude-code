@@ -99,13 +99,14 @@ def test_every_guide_a_skill_reads_exists_and_every_guide_is_read():
 
 
 def test_every_upload_command_cuts_the_diff_the_same_way():
-    """Twelve skills carry the same command; one drifting would review a different diff."""
+    """The three skills and the no-target-branch guide carry the same command; one drifting would
+    review a different diff. (On `main` the release edition has twelve such skills.)"""
     lines = []
     for path in [*SKILLS, EDITION / "resources" / "skills" / "no-target-branch.md"]:
         lines += [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines()
                   if "X-Upload-Token" in ln and ln.strip().startswith(("git -c credential.helper=", "mkdir -p .cloudaeye"))
                   and "blame" not in ln]     # create-owners uploads a blame, not a diff
-    assert len(lines) == 13
+    assert len(lines) == 4
     for line in lines:
         assert "xargs -I{} cp -p {} .cloudaeye/index && export GIT_INDEX_FILE=.cloudaeye/index && git add -N ." in line
         assert "| curl -sS --fail-with-body -K .cloudaeye/upload.curl -F 'base_sha=<-' -F 'file=@.cloudaeye/session.diff'" in line
@@ -184,12 +185,28 @@ def test_a_skill_names_curl_only_inside_its_commands():
             assert not re.search(r"\bfetch\b[^\n]{0,80}?(\||\b(re)?run\b)", line), f"{rel}: {line.strip()}"
 
 
-def test_both_editions_have_the_same_commands():
-    """The main edition (the repository root, run by the helper scripts) and this one word their skills
-    differently, so a change to a skill is made in both. What they offer must not drift: a command in one
-    and not the other is a command one set of users cannot run."""
+RELEASE_COMMANDS = {"inspect", "security", "review"}
+
+
+def test_the_release_edition_has_only_the_three_review_commands():
+    """On the `claude-release` branch (4 Dec 2026) the release edition carries only inspect, security
+    and review, to get through the directory's automated policy review: on 19 Nov it held 39 files of
+    ~305 KB of text as `DP_TAG_FILES_GAP` (it "didn't read some of its files"), though no file came near
+    the published 256 KiB or 512-file limits. Commands come back one at a time from `main`, where the
+    two editions offer the same set; each is still a command the main edition has."""
     mains = {p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
-    assert {p.parent.name for p in SKILLS} == mains
+    assert {p.parent.name for p in SKILLS} == RELEASE_COMMANDS
+    assert RELEASE_COMMANDS <= mains
+
+
+def test_nothing_names_a_command_this_edition_does_not_have():
+    """A skill, guide or README that sends the user to `/cloudaeye:implement` or `/cloudaeye:init`
+    sends them to a command that is not installed."""
+    for path in EDITION.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        named = set(re.findall(r"/cloudaeye:([a-z-]+)", text))
+        rel = path.relative_to(EDITION).as_posix()
+        assert named <= RELEASE_COMMANDS, f"{rel} names {sorted(named - RELEASE_COMMANDS)}"
 
 
 def test_both_editions_carry_one_version():

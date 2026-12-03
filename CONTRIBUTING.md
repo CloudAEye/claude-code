@@ -22,6 +22,21 @@ Claude Code installs the main edition from the repository root and reads skills 
 `skills/` folder, so `claude-marketplace/` rides along unused. The directory reads only
 `claude-marketplace/`.
 
+## The `claude-release` branch
+
+`claude-release` (4 Dec 2026) is `main` with the release edition cut to three commands: `inspect`,
+`security` and `review`, the six guides they read, and a README and privacy policy for those three.
+The root is `main`'s. It exists to get a first version through the directory's automated checks:
+
+- On 19 Nov the policy review held the release edition with `DP_TAG_FILES_GAP` ("didn't read some
+  of its files … too large or there are too many"). That was 39 files and ~305 KB of text, though no
+  file came near the published limits (256 KiB a file, 512 files). Now it is 15 files and ~62 KB.
+- The `create-owners` skill was the one `RUNTIME_FETCH_EXEC` warning left. It is not on this branch.
+
+Bring commands back one or a few at a time with `git checkout main -- claude-marketplace/skills/<name>`
+plus the guides they read, a README row and the privacy policy's lines for what they send, and
+widen `RELEASE_COMMANDS` in `tests/test_claude_marketplace.py`. Validate on the portal after each.
+
 ## Rules
 
 - **A change to a skill is made in both editions.** Their skills are worded differently (a `cae`
@@ -65,7 +80,7 @@ claude plugin validate claude-marketplace --profile directory
 ```
 
 To run the release edition against a local server, copy `claude-marketplace/` somewhere, set `url`
-in the copy's `.mcp.json`, and run `claude -p "/cloudaeye:describe" --plugin-dir <copy>` (with
+in the copy's `.mcp.json`, and run `claude -p "/cloudaeye:inspect" --plugin-dir <copy>` (with
 `--settings '{"enabledPlugins":{"cloudaeye@cloudaeye":false}}'` if the marketplace copy is installed).
 The main edition takes the address as `--settings
 '{"pluginConfigs":{"cloudaeye@inline":{"options":{"url":"<local>/mcp"}}}}'`.
